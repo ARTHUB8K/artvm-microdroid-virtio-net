@@ -28,9 +28,14 @@ if ! git -C common rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 3
 fi
 
-git -C common fetch --depth=1 origin \
+# repo init creates the manifest-declared remote (normally named "aosp"),
+# not necessarily "origin". Fetch the pinned common-kernel tag directly from
+# its canonical upstream URL so this step does not depend on a local remote name.
+KERNEL_COMMON_URL="${KERNEL_COMMON_URL:-https://android.googlesource.com/kernel/common}"
+echo "Fetching ${KERNEL_TAG} from ${KERNEL_COMMON_URL}"
+git -C common fetch --depth=1 "$KERNEL_COMMON_URL" \
   "refs/tags/${KERNEL_TAG}:refs/tags/${KERNEL_TAG}"
-git -C common checkout --detach "$KERNEL_TAG"
+git -C common checkout --detach "refs/tags/${KERNEL_TAG}"
 
 echo "Kernel tag: $KERNEL_TAG"
 echo "Kernel commit: $(git -C common rev-parse HEAD)"

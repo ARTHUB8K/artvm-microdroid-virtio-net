@@ -108,3 +108,9 @@ ls -l /sys/class/net
 - Repository แบบ Public หมายความว่า workflow, patch และ script มองเห็นได้สาธารณะ
 - Artifact เก็บไว้ 30 วันตาม Workflow นี้ ให้ดาวน์โหลดและสำรองไว้ในโทรศัพท์
 - Build สำเร็จและ config ถูกต้องยังไม่รับประกันว่า Kernel จะ Boot ได้กับ VM Config ของ Halla ทุกส่วน ต้องเก็บ Kernel เดิมไว้เพื่อย้อนกลับ
+
+## Fix02 — AOSP kernel remote fetch
+
+If a previous workflow failed with `fatal: 'origin' does not appear to be a git repository`, update `kernel-kit/build-on-runner.sh` from this kit. The `repo` manifest declares the AOSP remote (normally `aosp`), so the build script now fetches the pinned tag directly from `https://android.googlesource.com/kernel/common` rather than assuming a remote named `origin`.
+
+After updating the file in the existing GitHub repository, commit and push the change, then dispatch the workflow again. This fix only corrects tag fetching; later build stages may reveal additional independent issues, which must be diagnosed from their logs.

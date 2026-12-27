@@ -1,0 +1,55 @@
+name: Build ARTVM Microdroid VirtIO Network Kernel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # AOSP Kleaf build tools are run on a Linux x86_64 host; output target is ARM64.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout build recipe
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space and show resources
+        shell: bash
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet \
+            /usr/local/share/powershell /usr/local/share/chromium \
+            /opt/microsoft || true
+          echo '--- disk ---'
+          df -h
+          echo '--- memory ---'
+          free -h
+          echo '--- cpu ---'
+          nproc
+
+      - name: Install host prerequisites and repo tool
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential flex git curl zip unzip \
+            python3 python-is-python3 rsync libssl-dev libelf-dev
+          sudo curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo \
+            -o /usr/local/bin/repo
+          sudo chmod 0755 /usr/local/bin/repo
+          repo version
+
+      - name: Build Microdroid ARM64 kernel with VirtIO NET built in
+        env:
+          KERNEL_TAG: android15-6.6-2026-01_r1
+        shell: bash
+        run: bash kernel-kit/build-on-runner.sh
+
+      - name: Upload verified kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTVM-Microdroid-VirtIO-Net-Kernel-6.6.118
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30

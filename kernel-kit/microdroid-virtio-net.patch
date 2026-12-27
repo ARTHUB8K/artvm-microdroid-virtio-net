@@ -1,0 +1,14 @@
+diff --git a/arch/arm64/configs/microdroid_defconfig b/arch/arm64/configs/microdroid_defconfig
+--- a/arch/arm64/configs/microdroid_defconfig
++++ b/arch/arm64/configs/microdroid_defconfig
+@@ -67,6 +67,10 @@ CONFIG_LRU_GEN=y
+ CONFIG_NET=y
+ CONFIG_UNIX=y
+ CONFIG_INET=y
++CONFIG_PACKET=y
++CONFIG_NETDEVICES=y
++CONFIG_NET_CORE=y
++CONFIG_VIRTIO_NET=y
+ CONFIG_INET_TABLE_PERTURB_ORDER=0
+ # CONFIG_INET_DIAG is not set
+ CONFIG_TCP_CONG_ADVANCED=y
